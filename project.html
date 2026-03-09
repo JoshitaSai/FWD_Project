@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Priority Based Task Management Platform</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="orb orb1"></div>
+<div class="orb orb2"></div>
+<div class="orb orb3"></div>
+
+<!-- ─── LANDING PAGE ─── -->
+<div id="landingPage" class="landing-page">
+  <h1 class="landing-title">
+    Priority Based<br>
+    <em>Task Management</em>
+  </h1>
+  <p class="landing-sub">
+    A smart platform to plan, organize, and track your tasks by priority —
+    with real-time analytics, monthly progress, and productivity insights.
+  </p>
+  <div class="landing-actions">
+    <button class="landing-btn-primary" onclick="goToLogin()">Get Started →</button>
+    <button class="landing-btn-secondary" onclick="goToRegister()">Create Account</button>
+  </div>
+  <div class="landing-features">
+    <div class="landing-feat"><span class="landing-feat-dot"></span>Priority Tracking</div>
+    <div class="landing-feat"><span class="landing-feat-dot"></span>Live Analytics</div>
+    <div class="landing-feat"><span class="landing-feat-dot"></span>Monthly Progress</div>
+    <div class="landing-feat"><span class="landing-feat-dot"></span>Stack &amp; Queue DSA</div>
+    <div class="landing-feat"><span class="landing-feat-dot"></span>Search &amp; Filter</div>
+    <div class="landing-feat"><span class="landing-feat-dot"></span>Secure Login</div>
+  </div>
+</div>
+
+<!-- ─── LOGIN ─── -->
+<div class="page hidden" id="loginPage">
+  <div class="glass auth-card">
+    <div class="corner-deco"></div>
+    <div class="auth-badge">Secure Login</div>
+    <h1 class="auth-title">Welcome<br>back<span>.</span></h1>
+    <p class="auth-sub">Pick up where you left off. Your tasks are waiting.</p>
+    <div class="field"><label>Username</label><input type="text" id="loginUsername" placeholder="your_username" autocomplete="username"></div>
+    <div class="field"><label>Password</label><input type="password" id="loginPassword" placeholder="••••••••" autocomplete="current-password"></div>
+    <button class="btn-primary" onclick="login()">Continue →</button>
+    <div class="auth-switch">No account? <span onclick="showRegister()">Create one free</span></div>
+  </div>
+</div>
+
+<!-- ─── REGISTER ─── -->
+<div class="page hidden" id="registerPage">
+  <div class="glass auth-card">
+    <div class="corner-deco"></div>
+    <div class="auth-badge">New Account</div>
+    <h1 class="auth-title">Let's get<br>you in<span>.</span></h1>
+    <p class="auth-sub">Create your account and start organizing your world.</p>
+    <div class="field"><label>Full Name</label><input type="text" id="regName" placeholder="Full_Name" autocomplete="name"></div>
+    <div class="field"><label>Username</label><input type="text" id="regUsername" placeholder="User_Name" autocomplete="username"></div>
+    <div class="field"><label>Password</label><input type="password" id="regPassword" placeholder="something secure" autocomplete="new-password"></div>
+    <button class="btn-primary" onclick="register()">Create Account →</button>
+    <div class="auth-switch">Already registered? <span onclick="backToLogin()">Sign in</span></div>
+  </div>
+</div>
+
+<!-- ─── MAIN APP ─── -->
+<div id="app">
+
+  <header class="topbar">
+    <div class="logo">Prio <span>Task.</span></div>
+    <nav class="topbar-nav">
+      <button class="nav-btn active" onclick="showView('tasks',this)">Tasks</button>
+      <button class="nav-btn" onclick="showView('analytics',this)">Analytics</button>
+      <button class="nav-btn" onclick="showView('monthly',this)">Monthly</button>
+      <button class="nav-btn" onclick="showView('profile',this)">Profile</button>
+    </nav>
+    <div class="topbar-right">
+      <div class="stat-pill green"><div class="dot"></div><span id="aCount">0</span>&nbsp;active</div>
+      <div class="stat-pill blue"><div class="dot"></div><span id="cCount">0</span>&nbsp;done</div>
+      <div class="stat-pill red"><div class="dot"></div><span id="oCount">0</span>&nbsp;overdue</div>
+      <button class="clear-btn" onclick="showClearModal()">Clear All</button>
+      <button class="theme-btn" onclick="toggleMode()">◑</button>
+    </div>
+  </header>
+
+  <!-- ══════ TASKS VIEW ══════ -->
+  <div class="view active" id="view-tasks">
+    <section class="hero">
+      <div class="hero-text">
+        <div class="greeting-line" id="greetingLine"></div>
+        <h1>Your tasks,<br><em>no cap.</em></h1>
+        <p>Plan. Prioritize. Progress.</p>
+      </div>
+      <div class="add-form">
+        <input class="add-input" type="text" id="taskInput" placeholder="What needs doing...">
+        <input class="add-input" type="datetime-local" id="timeInput">
+        <select class="priority-select" id="priorityInput">
+          <option value="low">Low</option>
+          <option value="medium">Medium</option>
+          <option value="high">High</option>
+        </select>
+        <button class="add-btn" onclick="addTask()">Add Task</button>
+      </div>
+    </section>
+
+    <div class="filter-bar">
+      <div class="search-wrap">
+        <span class="search-icon">&#9906;</span>
+        <input type="text" id="searchInput" placeholder="Search tasks..." oninput="applyFilters()">
+      </div>
+      <div class="filter-chips">
+        <button class="chip active" onclick="setFilter('all',this)">All</button>
+        <button class="chip chip-high" onclick="setFilter('high',this)">High</button>
+        <button class="chip chip-medium" onclick="setFilter('medium',this)">Medium</button>
+        <button class="chip chip-low" onclick="setFilter('low',this)">Low</button>
+      </div>
+    </div>
+
+    <div class="progress-wrap">
+      <div class="progress-header">
+        <span class="progress-label">Overall Progress</span>
+        <div style="display:flex;align-items:center;gap:12px;">
+          <span class="progress-pct" id="progressPct">0%</span>
+          <button class="monthly-link-btn" onclick="showView('monthly', document.querySelectorAll('.nav-btn')[2])">View Monthly ↗</button>
+        </div>
+      </div>
+      <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+    </div>
+
+    <main class="board">
+      <div class="column col-active">
+        <div class="col-header">
+          <div class="col-title">Active</div>
+          <span class="col-count" id="aTag">0</span>
+        </div>
+        <div id="activeTasks"><div class="empty-state"><p>No active tasks.<br>Add one above!</p></div></div>
+      </div>
+
+      <div class="column col-completed">
+        <div class="col-header">
+          <div class="col-title">Done</div>
+          <div style="display:flex;gap:8px;align-items:center;">
+            <span class="col-count" id="cTag">0</span>
+            <button class="undo-btn" onclick="undoTask()">↩ Undo</button>
+          </div>
+        </div>
+        <div id="completedTasks"><div class="empty-state"><p>Complete tasks<br>to see them here.</p></div></div>
+      </div>
+
+      <div class="column col-overdue">
+        <div class="col-header">
+          <div class="col-title">Overdue</div>
+          <span class="col-count" id="oTag">0</span>
+        </div>
+        <div id="overdueTasks"><div class="empty-state"><p>Nothing overdue.<br>You're crushing it.</p></div></div>
+      </div>
+    </main>
+  </div>
+
+  <!-- ══════ MONTHLY VIEW ══════ -->
+  <div class="view" id="view-monthly">
+    <div class="monthly-page">
+      <h2>Monthly Progress</h2>
+      <p id="monthlySubtitle">Your task activity for this month — stay consistent, stay ahead.</p>
+      <div class="insight-row">
+        <div class="insight-card ic-green">
+          <div class="insight-label">Tasks This Month</div>
+          <div class="insight-val" id="mTotal">0</div>
+          <div class="insight-sub">added in <span id="mMonthName">—</span></div>
+        </div>
+        <div class="insight-card ic-blue">
+          <div class="insight-label">Completed</div>
+          <div class="insight-val" id="mDone">0</div>
+          <div class="insight-sub">tasks finished</div>
+        </div>
+        <div class="insight-card ic-yellow">
+          <div class="insight-label">Best Day</div>
+          <div class="insight-val" id="mBestDay">—</div>
+          <div class="insight-sub" id="mBestDaySub">most completions</div>
+        </div>
+        <div class="insight-card ic-red">
+          <div class="insight-label">Avg / Day</div>
+          <div class="insight-val" id="mAvg">0</div>
+          <div class="insight-sub">tasks completed daily</div>
+        </div>
+      </div>
+      <div class="chart-card">
+        <div class="chart-header">
+          <span class="chart-title">Daily Activity</span>
+          <span class="chart-month-label" id="chartMonthLabel">—</span>
+        </div>
+        <div class="chart-legend">
+          <span class="legend-item"><span class="legend-dot" style="background:var(--accent)"></span>Completed</span>
+          <span class="legend-item"><span class="legend-dot" style="background:var(--accent2)"></span>Overdue</span>
+        </div>
+        <div class="line-chart-wrap" id="lineChartWrap">
+          <svg class="line-chart-svg" id="lineChartSvg" height="240"></svg>
+          <div class="lc-tooltip" id="lcTooltip"></div>
+        </div>
+      </div>
+      <div class="prod-row">
+        <div class="prod-card">
+          <h4>Activity Streak</h4>
+          <div class="streak-wrap" id="streakDots"></div>
+          <div class="streak-stat">
+            <span class="streak-num" id="streakCount">0</span>
+            <span class="streak-unit">day streak</span>
+          </div>
+        </div>
+        <div class="prod-card">
+          <h4>Productivity Score</h4>
+          <div class="score-meter-wrap">
+            <div class="score-circle">
+              <svg class="score-svg" width="90" height="90" viewBox="0 0 90 90">
+                <circle class="score-track" cx="45" cy="45" r="36"/>
+                <circle class="score-fill" id="scoreFill" cx="45" cy="45" r="36"/>
+              </svg>
+              <div class="score-label-wrap">
+                <span class="score-num" id="scoreNum">0</span>
+                <span class="score-unit">/ 100</span>
+              </div>
+            </div>
+            <div class="score-details">
+              <p>Completion rate: <strong id="sdRate">0%</strong></p>
+              <p>Days active: <strong id="sdDays">0</strong></p>
+              <p>Best day: <strong id="sdBest">—</strong></p>
+              <p>Avg/day: <strong id="sdAvg">0</strong></p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════ ANALYTICS VIEW ══════ -->
+  <div class="view" id="view-analytics">
+    <div class="inner-page">
+      <h2>Analytics</h2>
+      <p>A live breakdown of your task performance.</p>
+      <div class="stats-grid">
+        <div class="stat-card s-green"><h4>Total Tasks</h4><div class="stat-big" id="sTotalTasks">0</div><div class="stat-sub">all time</div></div>
+        <div class="stat-card s-blue"><h4>Completed</h4><div class="stat-big" id="sCompleted">0</div><div class="stat-sub">tasks finished</div></div>
+        <div class="stat-card s-red"><h4>Overdue</h4><div class="stat-big" id="sOverdue">0</div><div class="stat-sub">missed deadlines</div></div>
+        <div class="stat-card s-yellow"><h4>Active</h4><div class="stat-big" id="sActive">0</div><div class="stat-sub">in progress</div></div>
+      </div>
+      <div class="ring-row">
+        <div class="completion-ring-wrap">
+          <div class="ring-container">
+            <svg class="ring-svg" width="110" height="110" viewBox="0 0 110 110">
+              <circle class="ring-track" cx="55" cy="55" r="50"/>
+              <circle class="ring-fill" id="ringFill" cx="55" cy="55" r="50"/>
+            </svg>
+            <div class="ring-label">
+              <span class="ring-pct" id="ringPct">0%</span>
+              <span class="ring-text">DONE</span>
+            </div>
+          </div>
+          <div class="ring-legend">
+            <h4>Completion Rate</h4>
+            <p>Percentage of all tasks you've completed. Keep pushing that number up!</p>
+          </div>
+        </div>
+      </div>
+      <div class="breakdown-card">
+        <h4>Status Breakdown</h4>
+        <div class="breakdown-row">
+          <span class="bd-label">Active</span>
+          <div class="bd-bar-track"><div class="bd-bar-fill bd-active" id="bdActive" style="width:0%"></div></div>
+          <span class="bd-count" id="bdActiveN">0</span>
+        </div>
+        <div class="breakdown-row">
+          <span class="bd-label">Completed</span>
+          <div class="bd-bar-track"><div class="bd-bar-fill bd-done" id="bdDone" style="width:0%"></div></div>
+          <span class="bd-count" id="bdDoneN">0</span>
+        </div>
+        <div class="breakdown-row">
+          <span class="bd-label">Overdue</span>
+          <div class="bd-bar-track"><div class="bd-bar-fill bd-overdue" id="bdOverdue" style="width:0%"></div></div>
+          <span class="bd-count" id="bdOverdueN">0</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════ PROFILE VIEW ══════ -->
+  <div class="view" id="view-profile">
+    <div class="inner-page">
+      <div class="profile-header">
+        <div class="avatar" id="profileAvatar">?</div>
+        <div class="profile-info">
+          <h2 id="profileName">—</h2>
+          <p id="profileUsername">@—</p>
+          <div class="profile-meta">
+            <span class="meta-tag" id="profileTaskBadge">0 Tasks</span>
+          </div>
+        </div>
+        <button class="logout-btn" onclick="logout()">Logout</button>
+      </div>
+      <div class="pstats-grid">
+        <div class="pstat-card ps-green"><div class="pstat-num" id="pActive">0</div><div class="pstat-label">Active</div></div>
+        <div class="pstat-card ps-blue"><div class="pstat-num" id="pDone">0</div><div class="pstat-label">Completed</div></div>
+        <div class="pstat-card ps-red"><div class="pstat-num" id="pOverdue">0</div><div class="pstat-label">Overdue</div></div>
+      </div>
+      <div class="priority-breakdown">
+        <h3>Tasks by Priority</h3>
+        <div class="pb-row">
+          <span class="pb-label" style="color:var(--accent2)">High</span>
+          <div class="pb-track"><div class="pb-fill pb-high" id="pbHigh" style="width:0%"></div></div>
+          <span class="pb-count" id="pbHighN">0</span>
+        </div>
+        <div class="pb-row">
+          <span class="pb-label" style="color:var(--accent4)">Medium</span>
+          <div class="pb-track"><div class="pb-fill pb-medium" id="pbMedium" style="width:0%"></div></div>
+          <span class="pb-count" id="pbMediumN">0</span>
+        </div>
+        <div class="pb-row">
+          <span class="pb-label" style="color:var(--accent)">Low</span>
+          <div class="pb-track"><div class="pb-fill pb-low" id="pbLow" style="width:0%"></div></div>
+          <span class="pb-count" id="pbLowN">0</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div><!-- #app -->
+
+<!-- CLEAR MODAL -->
+<div class="modal-overlay hidden" id="clearModal">
+  <div class="modal">
+    <h3>Clear everything?</h3>
+    <p>This will permanently delete all tasks across all columns. This action cannot be undone.</p>
+    <div class="modal-actions">
+      <button class="modal-cancel" onclick="hideClearModal()">Cancel</button>
+      <button class="modal-confirm" onclick="clearAll()">Yeah, nuke it</button>
+    </div>
+  </div>
+</div>
+
+<!-- EDIT MODAL -->
+<div class="modal-overlay hidden" id="editModal">
+  <div class="modal">
+    <h3>✏ Edit Task</h3>
+    <p>Update the task details below.</p>
+    <div class="edit-field">
+      <label>Task Name</label>
+      <input type="text" id="editTaskName" placeholder="Task name...">
+    </div>
+    <div class="edit-field">
+      <label>Due Date &amp; Time</label>
+      <input type="datetime-local" id="editTaskDue">
+    </div>
+    <div class="edit-field">
+      <label>Priority</label>
+      <select id="editTaskPriority">
+        <option value="low">Low</option>
+        <option value="medium">Medium</option>
+        <option value="high">High</option>
+      </select>
+    </div>
+    <div class="modal-actions">
+      <button class="modal-cancel" onclick="hideEditModal()">Cancel</button>
+      <button class="modal-save" onclick="saveEdit()">Save Changes</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast-container" id="toastContainer"></div>
+<script src="script.js"></script>
+</body>
+</html>
